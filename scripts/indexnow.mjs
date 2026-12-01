@@ -1,97 +1,86 @@
-// Notify IndexNow (Bing, Yandex, Seznam, Naver...) about changed pages.
+// Notify IndexNow about the public routes that changed, using the same rendered
+// head and body as prerender.mjs. Run npm ci first (Node.js 24 and npm 11).
 //
-// Usage:
 //   node scripts/indexnow.mjs --since <git-ref> [--wait] [--dry-run]
+//   node scripts/indexnow.mjs --all [--wait] [--dry-run]
 //   node scripts/indexnow.mjs [--wait] [--dry-run] /path/ /other/path/
-//
-// --since compares scripts/page-dates.json with its version at <git-ref> and
-// submits only pages whose fingerprint changed or that are new.
-// --wait polls the live sitemap until every submitted page shows its new
-// lastmod, so the ping is sent after the production deployment, not before.
-// Only Node built-ins are used, so no install step is needed.
 
-import { execFileSync } from "node:child_process";
-import { readFile, readdir } from "node:fs/promises";
+import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  changedPaths,
+  isLivePage,
+  previousPages,
+  renderPages,
+} from "./indexnow-render.mjs";
 
 const host = "musyg.com";
 const origin = `https://${host}`;
 const endpoint = "https://api.indexnow.org/indexnow";
 const root = fileURLToPath(new URL("../", import.meta.url));
-const manifestPath = "scripts/page-dates.json";
 
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(name);
 const sinceIndex = args.indexOf("--since");
-const since = sinceIndex >= 0 ? (args[sinceIndex + 1] ?? "") : null;
+const since = sinceIndex >= 0 ? args[sinceIndex + 1] : null;
+if (sinceIndex >= 0 && (since === undefined || since.startsWith("--")))
+  throw new Error("--since requires a Git ref (use --all for every route)");
 const explicit = args.filter(
   (value, index) =>
     value.startsWith("/") && (sinceIndex < 0 || index !== sinceIndex + 1),
 );
 
-const keyFile = (await readdir(join(root, "public"))).find((name) =>
-  /^[a-f0-9]{32}\.txt$/u.test(name),
-);
-if (!keyFile) throw new Error("IndexNow key file is missing from public/");
-const key = keyFile.slice(0, -4);
-const keyLocation = `${origin}/${keyFile}`;
-
-const current = JSON.parse(await readFile(join(root, manifestPath), "utf8"));
-
-function previousManifest(ref) {
-  if (!ref || /^0+$/u.test(ref)) return {};
-  try {
-    return JSON.parse(
-      execFileSync("git", ["show", `${ref}:${manifestPath}`], {
-        cwd: root,
-        encoding: "utf8",
-        stdio: ["ignore", "pipe", "ignore"],
-      }),
-    );
-  } catch {
-    return {};
-  }
+const pages = await renderPages(root);
+let paths;
+if (flag("--all") || since === "" || (since && /^0+$/u.test(since))) {
+  paths = [...pages.keys()];
+} else if (since !== null) {
+  paths = changedPaths(await previousPages(root, since), pages);
+} else {
+  paths = [...new Set(explicit.filter((path) => pages.has(path)))];
 }
-
-let paths = explicit;
-// An empty ref (manual run, new branch) submits every page.
-if (since !== null) {
-  const previous = previousManifest(since);
-  paths = Object.keys(current).filter(
-    (path) => previous[path]?.hash !== current[path].hash,
-  );
-}
-paths = paths.filter((path) => current[path]);
 
 if (paths.length === 0) {
   console.log("IndexNow: no changed pages to submit.");
   process.exit(0);
 }
 
-const urlList = paths.map((path) => new URL(path, origin).toString());
-console.log(`IndexNow: ${urlList.length} page(s)\n${urlList.join("\n")}`);
-
+const urls = paths.map((path) => new URL(path, origin).href);
+console.log(`IndexNow: ${urls.length} page(s)\n${urls.join("\n")}`);
 if (flag("--wait")) {
   const deadline = Date.now() + 15 * 60 * 1000;
+  const options = {
+    headers: { "Cache-Control": "no-cache" },
+    redirect: "error",
+  };
   for (;;) {
-    let live = "";
     try {
-      const response = await fetch(`${origin}/sitemap.xml?t=${Date.now()}`, {
-        headers: { "Cache-Control": "no-cache" },
+      const sitemap = await fetch(`${origin}/sitemap.xml`, {
+        ...options,
+        signal: AbortSignal.timeout(10_000),
       });
-      if (response.ok) live = await response.text();
+      if (sitemap.ok) {
+        const xml = await sitemap.text();
+        const results = await Promise.all(
+          paths.map(async (path, i) => {
+            if (!xml.includes(`<loc>${urls[i]}</loc>`)) return false;
+            const response = await fetch(urls[i], {
+              ...options,
+              signal: AbortSignal.timeout(10_000),
+            });
+            return (
+              response.ok && isLivePage(await response.text(), pages.get(path))
+            );
+          }),
+        );
+        if (results.every(Boolean)) break;
+      }
     } catch {
-      // Network hiccup during deployment: retry until the deadline.
+      // A transient deployment or network error leaves the batch unsubmitted.
     }
-    const ready = paths.every((path) =>
-      live.includes(
-        `<loc>${new URL(path, origin)}</loc><lastmod>${current[path].lastmod}</lastmod>`,
-      ),
-    );
-    if (ready) break;
-    if (Date.now() > deadline)
-      throw new Error("Live sitemap did not reflect this build within 15 min");
+    if (Date.now() >= deadline)
+      throw new Error("Expected public pages did not go live within 15 min");
     console.log("Waiting for the deployment to go live...");
     await new Promise((resolve) => setTimeout(resolve, 20_000));
   }
@@ -102,6 +91,12 @@ if (flag("--dry-run")) {
   process.exit(0);
 }
 
+const keyFile = (await readdir(join(root, "public"))).find((name) =>
+  /^[a-f0-9]{32}\.txt$/u.test(name),
+);
+if (!keyFile) throw new Error("IndexNow key file is missing from public/");
+const key = keyFile.slice(0, -4);
+const keyLocation = `${origin}/${keyFile}`;
 const liveKey = await fetch(keyLocation).then((response) =>
   response.ok ? response.text() : "",
 );
@@ -111,8 +106,7 @@ if (liveKey.trim() !== key)
 const response = await fetch(endpoint, {
   method: "POST",
   headers: { "Content-Type": "application/json; charset=utf-8" },
-  body: JSON.stringify({ host, key, keyLocation, urlList }),
+  body: JSON.stringify({ host, key, keyLocation, urlList: urls }),
 });
 console.log(`IndexNow response: ${response.status}`);
-// 200 = accepted, 202 = accepted and key validation pending.
 if (![200, 202].includes(response.status)) process.exit(1);

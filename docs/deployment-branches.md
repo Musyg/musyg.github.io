@@ -48,8 +48,19 @@ graphs before that artifact is uploaded.
 
 The synchronization job alone receives repository contents write permission.
 It uses the workflow's existing GitHub token, so its push does not start another
-GitHub Actions build. IndexNow therefore also listens to `main` and retains its
-existing wait for the live Hostinger sitemap. No new provider secret is needed.
+GitHub Actions build. IndexNow listens to pushes to `main`. For each push it
+renders the public routes at the before and after revisions and compares their
+SSR head and body, the inputs used by the sitemap fingerprint. Each revision
+uses its own dependency lock. The canonical sitemap must list every selected
+route, and each live HTML response must contain its expected head and body
+before the batch is submitted. Same-day updates can share a sitemap date.
+
+To inspect a range locally, install the repository dependencies and use
+`node scripts/indexnow.mjs --since <revision> --wait --dry-run`. An empty
+baseline, an all-zero baseline, or `--all` selects every public route. The
+manual workflow accepts a baseline and a dry-run option. Explicit paths remain
+available from the CLI. A comparison with no changed public output finishes
+without contacting IndexNow.
 See [GitHub's workflow-trigger rules](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow).
 
 ## Publication verification
