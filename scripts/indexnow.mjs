@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   changedPaths,
-  isLivePage,
+  notifyLivePages,
   previousPages,
   renderPages,
 } from "./indexnow-render.mjs";
@@ -48,65 +48,65 @@ if (paths.length === 0) {
 
 const urls = paths.map((path) => new URL(path, origin).href);
 console.log(`IndexNow: ${urls.length} page(s)\n${urls.join("\n")}`);
-if (flag("--wait")) {
-  const deadline = Date.now() + 15 * 60 * 1000;
-  const options = {
-    headers: { "Cache-Control": "no-cache" },
-    redirect: "error",
-  };
-  for (;;) {
-    try {
-      const sitemap = await fetch(`${origin}/sitemap.xml`, {
-        ...options,
-        signal: AbortSignal.timeout(10_000),
-      });
-      if (sitemap.ok) {
-        const xml = await sitemap.text();
-        const results = await Promise.all(
-          paths.map(async (path, i) => {
-            if (!xml.includes(`<loc>${urls[i]}</loc>`)) return false;
-            const response = await fetch(urls[i], {
-              ...options,
-              signal: AbortSignal.timeout(10_000),
-            });
-            return (
-              response.ok && isLivePage(await response.text(), pages.get(path))
-            );
-          }),
-        );
-        if (results.every(Boolean)) break;
-      }
-    } catch {
-      // A transient deployment or network error leaves the batch unsubmitted.
-    }
-    if (Date.now() >= deadline)
-      throw new Error("Expected public pages did not go live within 15 min");
-    console.log("Waiting for the deployment to go live...");
-    await new Promise((resolve) => setTimeout(resolve, 20_000));
+async function liveText(url) {
+  try {
+    const response = await fetch(url, {
+      headers: { "Cache-Control": "no-cache" },
+      redirect: "error",
+      signal: AbortSignal.timeout(10_000),
+    });
+    return response.ok ? await response.text() : "";
+  } catch {
+    return "";
   }
 }
 
-if (flag("--dry-run")) {
-  console.log("Dry run: nothing submitted.");
-  process.exit(0);
+async function submit(ready) {
+  if (flag("--dry-run")) return;
+  const keyFile = (await readdir(join(root, "public"))).find((name) =>
+    /^[a-f0-9]{32}\.txt$/u.test(name),
+  );
+  if (!keyFile) throw new Error("IndexNow key file is missing from public/");
+  const key = keyFile.slice(0, -4);
+  const keyLocation = `${origin}/${keyFile}`;
+  if ((await liveText(keyLocation)).trim() !== key)
+    throw new Error(`Key file is not served at ${keyLocation}`);
+
+  const urlList = ready.map((path) => new URL(path, origin).href);
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json; charset=utf-8" },
+    body: JSON.stringify({ host, key, keyLocation, urlList }),
+    signal: AbortSignal.timeout(30_000),
+  });
+  console.log(`IndexNow response: ${response.status} (${ready.length} pages)`);
+  if (![200, 202].includes(response.status))
+    throw new Error("IndexNow did not accept the batch");
 }
 
-const keyFile = (await readdir(join(root, "public"))).find((name) =>
-  /^[a-f0-9]{32}\.txt$/u.test(name),
-);
-if (!keyFile) throw new Error("IndexNow key file is missing from public/");
-const key = keyFile.slice(0, -4);
-const keyLocation = `${origin}/${keyFile}`;
-const liveKey = await fetch(keyLocation).then((response) =>
-  response.ok ? response.text() : "",
-);
-if (liveKey.trim() !== key)
-  throw new Error(`Key file is not served at ${keyLocation}`);
-
-const response = await fetch(endpoint, {
-  method: "POST",
-  headers: { "Content-Type": "application/json; charset=utf-8" },
-  body: JSON.stringify({ host, key, keyLocation, urlList: urls }),
-});
-console.log(`IndexNow response: ${response.status}`);
-if (![200, 202].includes(response.status)) process.exit(1);
+if (flag("--wait")) {
+  const deadline = Date.now() + 15 * 60 * 1000;
+  let pending = paths;
+  while (pending.length) {
+    const sitemap = await liveText(`${origin}/sitemap.xml`);
+    pending = await notifyLivePages(
+      pending,
+      pages,
+      async (path) => {
+        const url = new URL(path, origin).href;
+        return sitemap.includes(`<loc>${url}</loc>`) ? liveText(url) : "";
+      },
+      submit,
+    );
+    if (!pending.length) break;
+    if (Date.now() >= deadline)
+      throw new Error(
+        `Expected public content did not go live: ${pending.join(", ")}`,
+      );
+    console.log(`Waiting for ${pending.length} public page(s)...`);
+    await new Promise((resolve) => setTimeout(resolve, 20_000));
+  }
+} else {
+  await submit(paths);
+}
+if (flag("--dry-run")) console.log("Dry run: nothing submitted.");

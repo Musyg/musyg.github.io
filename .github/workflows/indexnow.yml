@@ -17,12 +17,8 @@ on:
 permissions:
   contents: read
 
-# main is the source deployed to both hosts; the mirrored commit is not a
-# second publication. Keep pending push ranges when several changes land.
-concurrency:
-  group: indexnow
-  queue: max
-
+# Distinct push ranges can verify their own deployed pages concurrently.
+# The automated Hostinger mirror is not a second source of notifications.
 jobs:
   ping:
     runs-on: ubuntu-latest

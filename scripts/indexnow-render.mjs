@@ -67,3 +67,16 @@ export function isLivePage(document, page) {
     document.includes(`<div id="root">${page.html}</div>`)
   );
 }
+
+// A later push can replace one route before the earlier revision was visible.
+// Submit independently confirmed routes and poll only the outstanding ones.
+export async function notifyLivePages(paths, pages, readLive, submit) {
+  const confirmed = await Promise.all(
+    paths.map(async (path) =>
+      isLivePage(await readLive(path), pages.get(path)),
+    ),
+  );
+  const ready = paths.filter((_, i) => confirmed[i]);
+  if (ready.length) await submit(ready);
+  return paths.filter((_, i) => !confirmed[i]);
+}

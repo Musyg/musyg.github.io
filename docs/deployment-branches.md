@@ -53,7 +53,9 @@ renders the public routes at the before and after revisions and compares their
 SSR head and body, the inputs used by the sitemap fingerprint. Each revision
 uses its own dependency lock. The canonical sitemap must list every selected
 route, and each live HTML response must contain its expected head and body
-before the batch is submitted. Same-day updates can share a sitemap date.
+before that route is submitted. Later pushes can deploy concurrently; a route
+replaced by a newer build does not block other routes whose content is already
+live. Same-day updates can share a sitemap date.
 
 To inspect a range locally, install the repository dependencies and use
 `node scripts/indexnow.mjs --since <revision> --wait --dry-run`. An empty
