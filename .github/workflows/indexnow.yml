@@ -1,30 +1,44 @@
 name: IndexNow
 
-# After a push to the production branch, wait until the deployment is live,
-# then notify IndexNow about the pages whose content changed.
 on:
   push:
-    branches:
-      - main
-      - feature/contact-protected
+    branches: [main]
   workflow_dispatch:
+    inputs:
+      since:
+        description: Git revision to compare (empty selects all public routes)
+        type: string
+        required: false
+      dry_run:
+        description: Verify the deployed pages without submitting them
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
-concurrency:
-  group: indexnow
-  cancel-in-progress: false
-
+# Distinct push ranges can verify their own deployed pages concurrently.
+# The automated Hostinger mirror is not a second source of notifications.
 jobs:
   ping:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: node scripts/indexnow.mjs --since "${{ github.event.before }}" --wait
+          cache: npm
+      - run: npm install --global npm@11.6.0
+      - run: npm ci --no-audit --no-fund
+      - name: Compare rendered pages and verify the canonical deployment
+        env:
+          BASE_REVISION: ${{ github.event_name == 'push' && github.event.before || inputs.since }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          args=(--since "$BASE_REVISION" --wait)
+          if [[ "$DRY_RUN" == "true" ]]; then args+=(--dry-run); fi
+          node scripts/indexnow.mjs "${args[@]}"
