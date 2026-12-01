@@ -531,7 +531,7 @@ export const projects: Project[] = [
     slug: { en: "celo-credentials", fr: "celo-credentials" },
     title: "Celo Credentials",
     summary: {
-      en: "Gasless, non-transferable education credentials with public on-chain verification and revocation.",
+      en: "Explore a Celo Sepolia testnet app for issuing, verifying and revoking education credentials. A relayer pays the issuance fees for recipients.",
       fr: "Attestations de formation non transférables, sans frais pour le bénéficiaire, avec vérification et révocation publiques sur la blockchain.",
     },
     role: {
@@ -763,7 +763,7 @@ export const projects: Project[] = [
     slug: { en: "agent-resilience", fr: "agent-resilience" },
     title: "Agent Resilience",
     summary: {
-      en: "Reusable failure-handling components for distributed agent systems.",
+      en: "Agent Resilience is a Python package for distributed agents. It includes a circuit breaker, a Redis dead-letter queue and an MQTT buffer for outages.",
       fr: "Composants réutilisables de gestion des pannes pour les systèmes d’agents distribués.",
     },
     role: {
