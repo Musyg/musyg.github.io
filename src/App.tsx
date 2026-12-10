@@ -937,6 +937,22 @@ function PracticePage({
               ? "Projets et contributions"
               : "Projects and contributions"}
           </h2>
+          {practice === "security" && (
+            <p>
+              {isFrench
+                ? "Je dirige la recherche en cybersécurité chez "
+                : "As Lead Researcher at "}
+              <a
+                className="text-link"
+                href="https://inaricom.com/a-propos/#recherche"
+              >
+                Inaricom
+              </a>
+              {isFrench
+                ? " en tant que Lead Researcher. Mes travaux portent notamment sur la sécurité des sites web, des applications et des agents IA."
+                : ", I direct the company’s cybersecurity research. My work includes the security of websites, applications and AI agents."}
+            </p>
+          )}
           <ul>
             {practice === "security" && (
               <li>
