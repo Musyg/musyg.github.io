@@ -333,8 +333,8 @@ function HomePage({ locale }: { locale: Locale }) {
     .map((id) => projectById(id))
     .filter((project): project is Project => Boolean(project));
   const heroLines = isFrench
-    ? ["Recherche en sécurité.", "Ingénierie IA.", "Systèmes logiciels."]
-    : ["Security research.", "AI engineering.", "Software systems."];
+    ? ["Recherche en sécurité", "Ingénierie IA", "Systèmes logiciels"]
+    : ["Security research", "AI engineering", "Software systems"];
 
   useEffect(() => {
     const syncVisibility = () => {
@@ -389,8 +389,11 @@ function HomePage({ locale }: { locale: Locale }) {
         </svg>
         <div className="hero-content">
           <h1 id="hero-title" aria-label={heroLines.join(" ")}>
-            {heroLines.map((line) => (
-              <span key={line}>{line}</span>
+            {heroLines.map((line, index) => (
+              <span key={line}>
+                {line}
+                {index < heroLines.length - 1 ? " " : null}
+              </span>
             ))}
           </h1>
           <p className="hero-lead">
@@ -460,8 +463,8 @@ function HomePage({ locale }: { locale: Locale }) {
           </p>
           <h2 id="selected-title">
             {isFrench
-              ? "Du code, des systèmes et des applications."
-              : "Code, systems, and applications."}
+              ? "Du code, des systèmes et des applications"
+              : "Code, systems, and applications"}
           </h2>
           <p>
             {isFrench
@@ -487,8 +490,8 @@ function HomePage({ locale }: { locale: Locale }) {
           <p className="eyebrow">{isFrench ? "Ressources" : "Resources"}</p>
           <h2 id="evidence-title">
             {isFrench
-              ? "Rapports, code et versions publiées."
-              : "Reports, code, and releases."}
+              ? "Rapports, code et versions publiées"
+              : "Reports, code, and releases"}
           </h2>
         </div>
         <div className="evidence-grid">
@@ -561,8 +564,8 @@ function HomePage({ locale }: { locale: Locale }) {
         </p>
         <h2 id="contact-cta-title">
           {isFrench
-            ? "Échangeons autour d’un projet d’ingénierie, d’IA ou de recherche en sécurité."
-            : "Discuss an engineering, AI, or security research project."}
+            ? "Échangeons autour d’un projet d’ingénierie, d’IA ou de recherche en sécurité"
+            : "Discuss an engineering, AI, or security research project"}
         </h2>
         <a className="button button-primary" href={contactPath(locale)}>
           {isFrench ? "Me contacter" : "Get in touch"}
@@ -614,7 +617,7 @@ function WorkPage({ locale }: { locale: Locale }) {
     <>
       <PageIntro
         eyebrow={isFrench ? "Index des réalisations" : "Work index"}
-        title={isFrench ? "Des réalisations documentées." : "Documented work."}
+        title={isFrench ? "Des réalisations documentées" : "Documented work"}
         lead={
           isFrench
             ? "Retrouvez mon rôle, les technologies utilisées et l’état de chaque projet, ainsi que les dépôts, études de cas et démonstrations disponibles."
@@ -986,7 +989,7 @@ function PracticePage({
             {isFrench ? "Réalisations liées" : "Related work"}
           </p>
           <h2 id="related-title">
-            {isFrench ? "Des exemples documentés." : "Documented examples."}
+            {isFrench ? "Des exemples documentés" : "Documented examples"}
           </h2>
         </div>
         <div className="project-grid">
@@ -1009,8 +1012,8 @@ function WritingPage({ locale }: { locale: Locale }) {
         eyebrow={isFrench ? "Publications techniques" : "Technical writing"}
         title={
           isFrench
-            ? "Partager les choix et les méthodes."
-            : "Sharing decisions and methods."
+            ? "Partager les choix et les méthodes"
+            : "Sharing decisions and methods"
         }
         lead={
           isFrench
@@ -1139,7 +1142,7 @@ function ContactPage({ locale }: { locale: Locale }) {
     <>
       <PageIntro
         eyebrow={isFrench ? "Contact professionnel" : "Professional contact"}
-        title={isFrench ? "Prenons contact." : "Get in touch."}
+        title={isFrench ? "Prenons contact" : "Get in touch"}
         lead={
           isFrench
             ? "Développement, ingénierie IA ou tests de sécurité : décrivez votre besoin. Je travaille en freelance avec des équipes partout dans le monde."

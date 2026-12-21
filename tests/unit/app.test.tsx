@@ -56,7 +56,7 @@ describe("App", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: "Security research. AI engineering. Software systems.",
+        name: "Security research AI engineering Software systems",
       }),
     ).toBeInTheDocument();
     expect(

@@ -213,7 +213,7 @@ export function ContactForm({ locale }: { locale: Locale }) {
       aria-labelledby="contact-form-title"
     >
       <h2 id="contact-form-title">
-        {fr ? "Échangeons sur votre projet." : "Let’s talk about your project."}
+        {fr ? "Échangeons sur votre projet" : "Let’s talk about your project"}
       </h2>
       <p>
         {fr
