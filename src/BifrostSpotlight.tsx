@@ -4,7 +4,7 @@ import { projectPath } from "./routes";
 const copy = {
   fr: {
     eyebrow: "Open source · Ingénierie système et réseau",
-    title: "Bifrost, un VPN auto-hébergé en Rust.",
+    title: "Bifrost, un VPN auto-hébergé en Rust",
     introduction:
       "Je développe Bifrost pour Windows et Linux. J’y relie le cycle de vie du tunnel au filtrage réseau, au DNS et aux services du système.",
     focus:
@@ -15,7 +15,7 @@ const copy = {
   },
   en: {
     eyebrow: "Open source · Systems and network engineering",
-    title: "Bifrost, a self-hosted VPN in Rust.",
+    title: "Bifrost, a self-hosted VPN in Rust",
     introduction:
       "I develop Bifrost for Windows and Linux. I connect the tunnel lifecycle to traffic filtering, DNS and system services.",
     focus:

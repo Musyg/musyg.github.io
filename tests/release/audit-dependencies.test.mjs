@@ -23,22 +23,47 @@ const report = (...advisories) => ({
 });
 
 const picomatch = advisory("GHSA-fc5q-39xc-vjpf", "picomatch");
+const fixtureExceptions = [
+  {
+    id: "GHSA-fc5q-39xc-vjpf",
+    package: "picomatch",
+    expires: "2026-12-17",
+  },
+];
+
+test("the withdrawn picomatch advisory has no active exception", () => {
+  assert.deepEqual(
+    evaluateAudit(report(), exceptions, "2026-12-24").failures,
+    [],
+  );
+  const result = evaluateAudit(report(picomatch), exceptions, "2026-12-24");
+  assert.deepEqual(result.allowed, []);
+  assert.match(result.failures[0], /GHSA-fc5q-39xc-vjpf picomatch/);
+});
 
 test("an advisory covered by an unexpired exception passes", () => {
-  const result = evaluateAudit(report(picomatch), exceptions, "2026-11-17");
+  const result = evaluateAudit(
+    report(picomatch),
+    fixtureExceptions,
+    "2026-11-17",
+  );
   assert.deepEqual(result.failures, []);
   assert.equal(result.allowed.length, 1);
 });
 
 test("the exception stops working after its expiry date", () => {
-  const result = evaluateAudit(report(picomatch), exceptions, "2026-12-18");
+  const result = evaluateAudit(
+    report(picomatch),
+    fixtureExceptions,
+    "2026-12-18",
+  );
   assert.equal(result.failures.length, 2);
   assert.match(result.failures[0], /expired on 2026-12-17/);
   assert.match(result.failures[1], /GHSA-fc5q-39xc-vjpf picomatch/);
 });
 
 test("an expired exception fails even once the advisory is gone", () => {
-  const result = evaluateAudit(report(), exceptions, "2026-12-18");
+  const result = evaluateAudit(report(), fixtureExceptions, "2026-12-18");
   assert.equal(result.failures.length, 1);
   assert.match(result.failures[0], /expired/);
 });
@@ -47,7 +72,7 @@ test("any other advisory fails, whatever its severity", () => {
   const other = advisory("GHSA-aaaa-bbbb-cccc", "left-pad", "low");
   const result = evaluateAudit(
     report(picomatch, other),
-    exceptions,
+    fixtureExceptions,
     "2026-11-17",
   );
   assert.deepEqual(result.failures, [
@@ -57,7 +82,7 @@ test("any other advisory fails, whatever its severity", () => {
 
 test("an exception does not cover the same advisory in another package", () => {
   const moved = advisory("GHSA-fc5q-39xc-vjpf", "micromatch");
-  const result = evaluateAudit(report(moved), exceptions, "2026-11-17");
+  const result = evaluateAudit(report(moved), fixtureExceptions, "2026-11-17");
   assert.equal(result.failures.length, 1);
   assert.match(result.failures[0], /micromatch/);
 });
@@ -76,7 +101,7 @@ test("a missing or failed report fails closed", () => {
 });
 
 test("an exception whose advisory disappeared is reported as unused", () => {
-  const result = evaluateAudit(report(), exceptions, "2026-11-17");
+  const result = evaluateAudit(report(), fixtureExceptions, "2026-11-17");
   assert.deepEqual(result.failures, []);
   assert.deepEqual(result.unused, ["GHSA-fc5q-39xc-vjpf"]);
 });

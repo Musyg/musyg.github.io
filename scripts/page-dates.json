@@ -1,51 +1,51 @@
 {
   "/": {
-    "hash": "dedcda8bd1e93932",
-    "lastmod": "2026-10-29"
+    "hash": "abb6f9a56ed6c036",
+    "lastmod": "2026-12-21"
   },
   "/fr/": {
-    "hash": "6ac2ebb51f9ee0cc",
-    "lastmod": "2026-10-29"
+    "hash": "96afedf533e4d427",
+    "lastmod": "2026-12-21"
   },
   "/work/": {
-    "hash": "c6089d53ca9ec121",
-    "lastmod": "2026-11-16"
+    "hash": "6857d0f5f0e56ea3",
+    "lastmod": "2026-12-21"
   },
   "/fr/realisations/": {
-    "hash": "2adb9447da32f5a2",
-    "lastmod": "2026-11-16"
+    "hash": "c704d33e1dd5363f",
+    "lastmod": "2026-12-21"
   },
   "/engineering/": {
-    "hash": "90d4c1873077dac0",
-    "lastmod": "2026-11-16"
+    "hash": "a05ef73d6cbf3fe3",
+    "lastmod": "2026-12-21"
   },
   "/fr/ingenierie/": {
-    "hash": "1822041e247127ff",
-    "lastmod": "2026-11-16"
+    "hash": "5ef179f92f0225bc",
+    "lastmod": "2026-12-21"
   },
   "/ai-systems/": {
-    "hash": "306be028b589df68",
-    "lastmod": "2026-11-16"
+    "hash": "5b4b365c88968909",
+    "lastmod": "2026-12-21"
   },
   "/fr/systemes-ia/": {
-    "hash": "5e438acbb4b97c6e",
-    "lastmod": "2026-11-16"
+    "hash": "a5308f8af44a5c2e",
+    "lastmod": "2026-12-21"
   },
   "/security-research/": {
-    "hash": "fd51c9f0b0fe7019",
-    "lastmod": "2026-10-29"
+    "hash": "a2ddad660a0bc6bb",
+    "lastmod": "2026-12-21"
   },
   "/fr/recherche-securite/": {
-    "hash": "4ef1971d9b9b743f",
-    "lastmod": "2026-10-29"
+    "hash": "57c1a898b7b69943",
+    "lastmod": "2026-12-21"
   },
   "/writing/": {
-    "hash": "6462d862ebbc6493",
-    "lastmod": "2026-10-29"
+    "hash": "6f33c09d7891188d",
+    "lastmod": "2026-12-21"
   },
   "/fr/publications/": {
-    "hash": "62fb743ec86e559c",
-    "lastmod": "2026-10-29"
+    "hash": "40bd6a6dde2bfbe5",
+    "lastmod": "2026-12-21"
   },
   "/about/": {
     "hash": "f80c156e28d329a7",
@@ -56,12 +56,12 @@
     "lastmod": "2026-10-29"
   },
   "/contact/": {
-    "hash": "9324a8ab734bb246",
-    "lastmod": "2026-10-29"
+    "hash": "d5940f7459298900",
+    "lastmod": "2026-12-21"
   },
   "/fr/contact/": {
-    "hash": "2ddb5f414d327012",
-    "lastmod": "2026-10-29"
+    "hash": "b62a1496ad237289",
+    "lastmod": "2026-12-21"
   },
   "/work/persistent-memory/": {
     "hash": "448a3e8757ca03bb",
@@ -80,8 +80,8 @@
     "lastmod": "2026-10-29"
   },
   "/work/celo-credentials/": {
-    "hash": "8cea75b5d40a05cc",
-    "lastmod": "2026-10-29"
+    "hash": "aa7ee9d7ef9a488f",
+    "lastmod": "2026-12-21"
   },
   "/fr/realisations/celo-credentials/": {
     "hash": "7cadb485e93808f9",
@@ -96,8 +96,8 @@
     "lastmod": "2026-10-29"
   },
   "/work/agent-resilience/": {
-    "hash": "e510454304517ace",
-    "lastmod": "2026-10-29"
+    "hash": "e8e857fc1573b814",
+    "lastmod": "2026-12-21"
   },
   "/fr/realisations/agent-resilience/": {
     "hash": "0604662876cb2294",
