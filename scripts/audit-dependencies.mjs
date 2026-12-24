@@ -9,15 +9,7 @@
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-export const exceptions = [
-  {
-    id: "GHSA-fc5q-39xc-vjpf",
-    package: "picomatch",
-    expires: "2026-12-17",
-    reason:
-      "ReDoS on crafted extglob patterns. Every published picomatch version is affected and no fix exists yet. picomatch is only used at build time by vite and vitest with patterns from this repository; the deployed server ships Nodemailer only.",
-  },
-];
+export const exceptions = [];
 
 function advisoryId(advisory) {
   const match = /GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}/.exec(
